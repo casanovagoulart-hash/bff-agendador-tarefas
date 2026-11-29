@@ -162,12 +162,27 @@
 				<artifactId>feign-hc5</artifactId>
 				<version>13.17</version>
 			</dependency>
+
+					<!-- Correção de segurança CVE-2026-102554 (Guava DoS) -->
+					<dependency>
+						<groupId>com.google.guava</groupId>
+						<artifactId>guava</artifactId>
+						<version>33.7.2-jre</version>
+					</dependency>
+					<!-- ... suas dependências já existentes (spring-ai-bom, spring-cloud-dependencies, etc.) ... -->
+
 		</dependencies>
 	</dependencyManagement>
 
-
 	<build>
 		<plugins>
+
+			<plugin>
+				<groupId>org.sonarsource.scanner.maven</groupId>
+				<artifactId>sonar-maven-plugin</artifactId>
+				<version>5.0.0.4389</version>
+			</plugin>
+
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
@@ -193,6 +208,12 @@
 							<goal>compile</goal>
 						</goals>
 						<configuration>
+
+							<compilerArgs>
+								<arg>-Xlint:deprecation</arg>
+								<arg>-Xlint:unchecked</arg>
+							</compilerArgs>
+
 							<annotationProcessorPaths>
 								<path>
 									<groupId>org.projectlombok</groupId>
