@@ -6,7 +6,6 @@ services:
       POSTGRES_DB: db_usuario
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-    # SEGURANÇA: Porta não exposta para a internet/host externo; acessível apenas pela rede interna Docker
     expose:
       - "5432"
     healthcheck:
@@ -22,6 +21,24 @@ services:
     container_name: mongo-db
     expose:
       - "27017"
+    networks:
+      - backend-net
+
+  mysql-comunicacao:
+    image: mysql:8.4
+    container_name: mysql-comunicacao
+    environment:
+      MYSQL_DATABASE: comunicacao1
+      MYSQL_ROOT_PASSWORD: ${COMUNICACAO_DB_PASSWORD}
+    volumes:
+      - mysql_comunicacao_data:/var/lib/mysql
+    expose:
+      - "3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${COMUNICACAO_DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - backend-net
 
@@ -67,6 +84,26 @@ services:
     networks:
       - backend-net
 
+  comunicacao-service:
+    build:
+      context: ../comunicacao_api
+    container_name: comunicacao-service
+    expose:
+      - "8084"
+    environment:
+      COMUNICACAO_DB_URL: jdbc:mysql://mysql-comunicacao:3306/comunicacao1?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      COMUNICACAO_DB_USER: root
+      COMUNICACAO_DB_PASSWORD: ${COMUNICACAO_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER}
+    depends_on:
+      mysql-comunicacao:
+        condition: service_healthy
+    networks:
+      - backend-net
+
   bff:
     build: .
     container_name: bff-service
@@ -78,16 +115,20 @@ services:
       USUARIO_URL: http://usuario:8080
       AGENDADOR_TAREFAS_URL: http://agendadortarefas:8081
       NOTIFICACAO_URL: http://notificacao:8082
+      COMUNICACAO_URL: http://comunicacao-service:8084
       USUARIO_CRON_EMAIL: ${USUARIO_CRON_EMAIL}
       USUARIO_CRON_SENHA: ${USUARIO_CRON_SENHA}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
-
     depends_on:
-    - usuario
-    - agendadortarefas
-    - notificacao
+      - usuario
+      - agendadortarefas
+      - notificacao
+      - comunicacao-service
     networks:
       - backend-net
+
+volumes:
+  mysql_comunicacao_data:
 
 networks:
   backend-net:

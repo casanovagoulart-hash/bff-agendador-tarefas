@@ -17,7 +17,7 @@ public class CorsConfig {
                         // Whitelist explícita: libera apenas o front-end autorizado
                         .allowedOrigins("http://localhost:4200", "http://localhost:3000")
                         // Verbos separados individualmente + OPTIONS (obrigatório para preflight)
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                        .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                         // Cabeçalhos necessários para trafegar JSON e o Bearer Token JWT
                         .allowedHeaders("Authorization", "Content-Type", "Accept", "Origin")
                         .exposedHeaders("Authorization")
