@@ -16,35 +16,26 @@ public class FeingError implements ErrorDecoder {
 
     @Override
     public Exception decode(String methodKey, Response response) {
+        String mensagemErro = extrairMensagemErro(response);
 
-        String mensagenErro = mensagenErro(response);
-
-        switch (response.status()) {
-            case 409:
-                return new ConflictException("Erro: " + mensagenErro);
-            case 403:
-                return new ResourceNotFoundException("Erro: " + mensagenErro);
-            case 401:
-                return new UnauthorizedExceptiom("Erro: " + mensagenErro);
-            case 400:
-                return new IllegalArgumentException("Erro: " + mensagenErro);
-
-            default:
-                return new BusinessExceptiom("Erro: " + mensagenErro);
-
-
-        }
+        return switch (response.status()) {
+            case 400 -> new IllegalArgumentException("Erro: " + mensagemErro);
+            case 401 -> new UnauthorizedExceptiom("Erro: " + mensagemErro);
+            case 403 -> new UnauthorizedExceptiom("Acesso negado: " + mensagemErro);
+            case 404 -> new ResourceNotFoundException("Recurso não encontrado: " + mensagemErro);
+            case 409 -> new ConflictException("Conflito: " + mensagemErro);
+            default -> new BusinessExceptiom("Erro na integração: " + mensagemErro);
+        };
     }
 
-    private String mensagenErro(Response response) {
+    private String extrairMensagemErro(Response response) {
         try {
-            if(Objects.isNull(response.body())){
+            if (Objects.isNull(response.body())) {
                 return "";
             }
             return new String(response.body().asInputStream().readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new BusinessExceptiom("Falha ao ler resposta de erro do microsserviço.", e);
         }
     }
-
 }

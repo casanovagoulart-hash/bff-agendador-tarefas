@@ -12,20 +12,17 @@ import java.nio.charset.StandardCharsets;
 @Component
 public class JwtUtil {
 
-    // Injeta a chave secreta configurada no application.properties (obtida de forma segura via variável de ambiente)
+    // ARGUMENTO DIDÁTICO: A chave secreta é externalizada via variável de ambiente (${JWT_SECRET})
+    // para evitar exposição de credenciais no código-fonte (SAST / SonarQube).
     @Value("${jwt.secret}")
     private String secret;
 
-    /**
-     * Responsável por gerar a chave criptográfica (SecretKey) seguindo a especificação RFC 7518 (HS512).
-     * Converte a string secreta em um array de bytes utilizando UTF-8 e instancia a chave segura
-     * para assinatura e validação dos tokens JWT.
-     */
+    // ARGUMENTO DIDÁTICO: Converte a chave em bytes UTF-8 (mínimo 64 bytes / 512 bits)
+    // atendendo à especificação RFC 7518 para assinatura criptográfica HMAC-SHA512 (HS512).
     private SecretKey getSigningKey() {
-        byte[] keyBytes = this.secret.getBytes(StandardCharsets.UTF_8);
+        byte[] keyBytes = this.secret.trim().getBytes(StandardCharsets.UTF_8);
         return Keys.hmacShaKeyFor(keyBytes);
     }
-
 
     public boolean validateToken(String token) {
         try {
@@ -34,7 +31,7 @@ public class JwtUtil {
                     .build()
                     .parseSignedClaims(token);
             return true;
-        } catch (JwtException e) {
+        } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
     }

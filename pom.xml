@@ -5,245 +5,226 @@
 
 	<modelVersion>4.0.0</modelVersion>
 
-
-	<parent>
-		<groupId>org.springframework.boot</groupId>
-		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
-		<relativePath/>
-	</parent>
-
-	<groupId>com.casanova</groupId>
-	<artifactId>bff-agendador-tarefas</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<name>bff-agendador-tarefas</name>
-	<description>BFF Orquestrador de Agendamento de Tarefas</description>
-
-	<properties>
-		<java.version>17</java.version>
-		<spring-cloud.version>2025.1.4</spring-cloud.version>
-	</properties>
-
-	<dependencies>
-
-		<dependency>
-			<groupId>org.springframework.ai</groupId>
-			<artifactId>spring-ai-starter-model-google-genai</artifactId>
-		</dependency>
-
-
-		<!-- Monitoramento e Healthcheck (útil para Docker Compose) -->
-		<dependency>
+		<!-- 1. IDENTIFICAÇÃO E VERSÕES BASE -->
+		<parent>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-actuator</artifactId>
-		</dependency>
+			<artifactId>spring-boot-starter-parent</artifactId>
+			<version>4.1.2</version>
+			<relativePath/>
+		</parent>
 
-		<!-- Documentação OpenAPI / Swagger UI compatível com Spring MVC -->
-		<dependency>
-			<groupId>org.springdoc</groupId>
-			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-			<version>3.2.0</version>
-		</dependency>
+		<groupId>com.casanova</groupId>
+		<artifactId>bff-agendador-tarefas</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+		<name>bff-agendador-tarefas</name>
+		<description>BFF Orquestrador de Agendamento de Tarefas</description>
 
-		<!-- Segurança e Filtros JWT -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-security</artifactId>
-		</dependency>
+		<properties>
+			<java.version>17</java.version>
+			<spring-cloud.version>2025.1.4</spring-cloud.version>
+		</properties>
 
-		<!-- Stack Web Servlet (Spring MVC) -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webmvc</artifactId>
-		</dependency>
-
-		<!-- Cliente HTTP declarativo para comunicação entre microsserviços -->
-		<dependency>
-			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-starter-openfeign</artifactId>
-		</dependency>
-
-		<!--
-            ARGUMENTO DIDÁTICO: Adicionado 'feign-hc5' diretamente nas dependências.
-            No seu pom.xml original, 'feign-hc5' estava apenas dentro de <dependencyManagement>,
-            o que só define a versão, mas NÃO baixa o JAR para o projeto.
-            Ele é obrigatório para suportar requisições HTTP PATCH (usadas em alteraStatusNotificacao),
-            já que o HttpURLConnection padrão do Java não aceita o verbo PATCH nativamente.
-        -->
-		<dependency>
-			<groupId>io.github.openfeign</groupId>
-			<artifactId>feign-hc5</artifactId>
-			<version>13.14</version>
-		</dependency>
-
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-devtools</artifactId>
-			<scope>runtime</scope>
-			<optional>true</optional>
-		</dependency>
-
-		<dependency>
-			<groupId>org.projectlombok</groupId>
-			<artifactId>lombok</artifactId>
-			<optional>true</optional>
-		</dependency>
-
-		<!-- Dependências do JWT (JJWT 0.13.0) -->
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-api</artifactId>
-			<version>0.13.0</version>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-impl</artifactId>
-			<version>0.13.0</version>
-			<scope>runtime</scope>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-jackson</artifactId>
-			<version>0.13.0</version>
-			<scope>runtime</scope>
-		</dependency>
-
-		<!-- Dependências de Teste -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-actuator-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-
-		<!--
-            CORREÇÃO: Removido 'spring-boot-starter-data-jpa-test'.
-            Como o BFF é stateless e você excluiu DataSourceAutoConfiguration e
-            HibernateJpaAutoConfiguration no application.properties, manter JPA nos testes
-            faz o contexto de teste falhar por falta de driver de banco de dados.
-        -->
-
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-security-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webmvc-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-	</dependencies>
-
-	<dependencyManagement>
 		<dependencies>
+			<!-- 2. INTELIGÊNCIA ARTIFICIAL (SPRING AI + GEMINI) -->
+			<!-- Integra ChatClient e Function Calling (@Tool) com Google Gemini -->
 			<dependency>
 				<groupId>org.springframework.ai</groupId>
-				<artifactId>spring-ai-bom</artifactId>
-				<version>2.0.0</version>
-				<type>pom</type>
-				<scope>import</scope>
+				<artifactId>spring-ai-starter-model-google-genai</artifactId>
 			</dependency>
 
+			<!-- 3. WEB, DOCUMENTAÇÃO E SEGURANÇA (DEVSECOPS) -->
+			<!-- Camada REST Spring MVC do BFF -->
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-webmvc</artifactId>
+			</dependency>
+			<!-- Filtros de segurança, CORS estrito e autenticação stateless -->
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-security</artifactId>
+			</dependency>
+			<!-- Assinatura HS512 e validação de tokens JWT (JJWT 0.13.0) -->
+			<dependency>
+				<groupId>io.jsonwebtoken</groupId>
+				<artifactId>jjwt-api</artifactId>
+				<version>0.13.0</version>
+			</dependency>
+			<dependency>
+				<groupId>io.jsonwebtoken</groupId>
+				<artifactId>jjwt-impl</artifactId>
+				<version>0.13.0</version>
+				<scope>runtime</scope>
+			</dependency>
+			<dependency>
+				<groupId>io.jsonwebtoken</groupId>
+				<artifactId>jjwt-jackson</artifactId>
+				<version>0.13.0</version>
+				<scope>runtime</scope>
+			</dependency>
+			<!-- Documentação interativa OpenAPI 3 / Swagger UI -->
+			<dependency>
+				<groupId>org.springdoc</groupId>
+				<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+				<version>3.2.0</version>
+			</dependency>
+
+			<!-- 4. COMUNICAÇÃO ENTRE MICROSSERVIÇOS (OPENFEIGN) -->
+			<!-- Cliente HTTP declarativo para chamadas internas na rede Docker -->
 			<dependency>
 				<groupId>org.springframework.cloud</groupId>
-				<artifactId>spring-cloud-dependencies</artifactId>
-				<version>${spring-cloud.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
+				<artifactId>spring-cloud-starter-openfeign</artifactId>
 			</dependency>
-
-			<dependency>
-				<groupId>io.github.openfeign</groupId>
-				<artifactId>feign-core</artifactId>
-				<version>13.17</version>
-			</dependency>
+			<!-- Suporte ao verbo HTTP PATCH (herda versão 13.17 do dependencyManagement) -->
 			<dependency>
 				<groupId>io.github.openfeign</groupId>
 				<artifactId>feign-hc5</artifactId>
-				<version>13.17</version>
 			</dependency>
 
-					<!-- Correção de segurança CVE-2026-102554 (Guava DoS) -->
-					<dependency>
-						<groupId>com.google.guava</groupId>
-						<artifactId>guava</artifactId>
-						<version>33.7.2-jre</version>
-					</dependency>
-					<!-- ... suas dependências já existentes (spring-ai-bom, spring-cloud-dependencies, etc.) ... -->
-
-		</dependencies>
-	</dependencyManagement>
-
-	<build>
-		<plugins>
-
-			<plugin>
-				<groupId>org.sonarsource.scanner.maven</groupId>
-				<artifactId>sonar-maven-plugin</artifactId>
-				<version>5.0.0.4389</version>
-			</plugin>
-
-			<plugin>
+			<!-- 5. OBSERVABILIDADE E PRODUTIVIDADE -->
+			<!-- Healthcheck (/actuator/health) para o Docker Compose -->
+			<dependency>
 				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-maven-plugin</artifactId>
-				<configuration>
-					<!-- Garante que o Lombok não seja empacotado no JAR final -->
-					<excludes>
-						<exclude>
-							<groupId>org.projectlombok</groupId>
-							<artifactId>lombok</artifactId>
-						</exclude>
-					</excludes>
-				</configuration>
-			</plugin>
+				<artifactId>spring-boot-starter-actuator</artifactId>
+			</dependency>
+			<!-- Reload rápido em desenvolvimento (excluído do JAR final) -->
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-devtools</artifactId>
+				<scope>runtime</scope>
+				<optional>true</optional>
+			</dependency>
+			<!-- Geração de getters, builders e logs em compilação -->
+			<dependency>
+				<groupId>org.projectlombok</groupId>
+				<artifactId>lombok</artifactId>
+				<optional>true</optional>
+			</dependency>
 
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>default-compile</id>
-						<phase>compile</phase>
-						<goals>
-							<goal>compile</goal>
-						</goals>
-						<configuration>
+			<!-- 6. TESTES AUTOMATIZADOS (STATELESS SEM BANCO) -->
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-actuator-test</artifactId>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-security-test</artifactId>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-webmvc-test</artifactId>
+				<scope>test</scope>
+			</dependency>
+		</dependencies>
 
-							<compilerArgs>
-								<arg>-Xlint:deprecation</arg>
-								<arg>-Xlint:unchecked</arg>
-							</compilerArgs>
+		<!-- 7. GOVERNANÇA DE VERSÕES E PATCHES DE SEGURANÇA -->
+		<dependencyManagement>
+			<dependencies>
+				<!-- Matriz oficial de compatibilidade do Spring AI 2.0.0 -->
+				<dependency>
+					<groupId>org.springframework.ai</groupId>
+					<artifactId>spring-ai-bom</artifactId>
+					<version>2.0.0</version>
+					<type>pom</type>
+					<scope>import</scope>
+				</dependency>
+				<!-- Matriz oficial de compatibilidade do Spring Cloud -->
+				<dependency>
+					<groupId>org.springframework.cloud</groupId>
+					<artifactId>spring-cloud-dependencies</artifactId>
+					<version>${spring-cloud.version}</version>
+					<type>pom</type>
+					<scope>import</scope>
+				</dependency>
+				<!-- Unifica versão dos módulos OpenFeign em 13.17 -->
+				<dependency>
+					<groupId>io.github.openfeign</groupId>
+					<artifactId>feign-core</artifactId>
+					<version>13.17</version>
+				</dependency>
+				<dependency>
+					<groupId>io.github.openfeign</groupId>
+					<artifactId>feign-hc5</artifactId>
+					<version>13.17</version>
+				</dependency>
+				<!-- Patch CVE-2026-102554: corrige DoS na desserialização do Guava -->
+				<dependency>
+					<groupId>com.google.guava</groupId>
+					<artifactId>guava</artifactId>
+					<version>33.7.2-jre</version>
+				</dependency>
+			</dependencies>
+		</dependencyManagement>
 
-							<annotationProcessorPaths>
-								<path>
-									<groupId>org.projectlombok</groupId>
-									<artifactId>lombok</artifactId>
-								</path>
-								<path>
-									<groupId>org.springframework.boot</groupId>
-									<artifactId>spring-boot-configuration-processor</artifactId>
-								</path>
-							</annotationProcessorPaths>
-						</configuration>
-					</execution>
-					<execution>
-						<id>default-testCompile</id>
-						<phase>test-compile</phase>
-						<goals>
-							<goal>testCompile</goal>
-						</goals>
-						<configuration>
-							<annotationProcessorPaths>
-								<path>
-									<groupId>org.projectlombok</groupId>
-									<artifactId>lombok</artifactId>
-								</path>
-							</annotationProcessorPaths>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-		</plugins>
-	</build>
+		<!-- 8. BUILD, AUDITORIA SAST E COMPILAÇÃO ESTRITA -->
+		<build>
+			<plugins>
+				<!-- Scanner de análise estática integrado ao SonarQube -->
+				<plugin>
+					<groupId>org.sonarsource.scanner.maven</groupId>
+					<artifactId>sonar-maven-plugin</artifactId>
+					<version>5.0.0.4389</version>
+				</plugin>
+				<!-- Empacotamento executável excluindo o Lombok do JAR final -->
+				<plugin>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-maven-plugin</artifactId>
+					<configuration>
+						<excludes>
+							<exclude>
+								<groupId>org.projectlombok</groupId>
+								<artifactId>lombok</artifactId>
+							</exclude>
+						</excludes>
+					</configuration>
+				</plugin>
+				<!-- Compilação estrita (-Xlint) e processadores de anotação -->
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-compiler-plugin</artifactId>
+					<executions>
+						<execution>
+							<id>default-compile</id>
+							<phase>compile</phase>
+							<goals>
+								<goal>compile</goal>
+							</goals>
+							<configuration>
+								<compilerArgs>
+									<arg>-Xlint:deprecation</arg>
+									<arg>-Xlint:unchecked</arg>
+								</compilerArgs>
+								<annotationProcessorPaths>
+									<path>
+										<groupId>org.projectlombok</groupId>
+										<artifactId>lombok</artifactId>
+									</path>
+									<path>
+										<groupId>org.springframework.boot</groupId>
+										<artifactId>spring-boot-configuration-processor</artifactId>
+									</path>
+								</annotationProcessorPaths>
+							</configuration>
+						</execution>
+						<execution>
+							<id>default-testCompile</id>
+							<phase>test-compile</phase>
+							<goals>
+								<goal>testCompile</goal>
+							</goals>
+							<configuration>
+								<annotationProcessorPaths>
+									<path>
+										<groupId>org.projectlombok</groupId>
+										<artifactId>lombok</artifactId>
+									</path>
+								</annotationProcessorPaths>
+							</configuration>
+						</execution>
+					</executions>
+				</plugin>
+			</plugins>
+		</build>
 
-</project>
+	</project>

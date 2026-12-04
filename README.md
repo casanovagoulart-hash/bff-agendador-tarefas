@@ -6,7 +6,10 @@
 ![Spring Security](https://shields.io)
 ![PostgreSQL](https://shields.io)
 ![MongoDB](https://shields.io)
+![MySQL](https://shields.io)
+![Twilio](https://shields.io)
 ![Docker](https://shields.io)
+
 
 API Gateway / **BFF (Backend for Frontend)** desenvolvido em **Java 17** e **Spring Boot**, 
 responsável por orquestrar um ecossistema distribuído de microsserviços para gestão de usuários, 
