@@ -6,11 +6,67 @@
 ![Spring Security](https://shields.io)
 ![PostgreSQL](https://shields.io)
 ![MongoDB](https://shields.io)
+![MySQL](https://shields.io)
+![Twilio](https://shields.io)
 ![Docker](https://shields.io)
 
-API Gateway / **BFF (Backend for Frontend)** desenvolvido em **Java 17** e **Spring Boot**, responsável por orquestrar um ecossistema distribuído de microsserviços para gestão de usuários, consulta de CEP, agendamento de tarefas, disparos automáticos de notificações por e-mail e **agendamento autônomo via Agente de Inteligência Artificial Generativa (Spring AI + Google Gemini)**.
 
-Além das regras de negócio, este projeto atua como um **laboratório prático de DevSecOps e Cibersegurança**, implementando defesa em profundidade, política CORS estrita, auditoria forense de requisições e armadilhas ativas (*Honeypots*).
+API Gateway / **BFF (Backend for Frontend)** desenvolvido em **Java 17** e **Spring Boot**, 
+responsável por orquestrar um ecossistema distribuído de microsserviços para gestão de usuários, 
+consulta de CEP, agendamento de tarefas, disparos automáticos de notificações por e-mail e 
+**agendamento autônomo via Agente de Inteligência Artificial Generativa (Spring AI + Google Gemini)**.
+
+Além das regras de negócio, este projeto atua como um **laboratório prático de DevSecOps e Cibersegurança**, 
+implementando defesa em profundidade, política CORS estrita, auditoria forense de requisições e armadilhas ativas (*Honeypots*).
+
+## 🧹 Governança de Código Moderno & Auditoria DevSecOps
+
+Neste ecossistema de microsserviços, adotamos uma política ativa de **higiene de código e atualização contínua**, 
+substituindo práticas legadas por ferramentas automatizadas de análise estática e segurança.
+
+### 1. Por que não utilizamos `@Deprecated` nem mantemos código obsoleto?
+* **Escopo de Microsserviços vs. Bibliotecas Públicas:** A anotação `@Deprecated` faz sentido apenas em SDKs ou 
+* bibliotecas públicas onde terceiros precisam de um período de transição antes da quebra de contrato. 
+* Em microsserviços internos sob nosso controle, manter métodos ou DTOs marcados como depreciados apenas acumula dívida técnica.
+* **Redução da Superfície de Ataque:** Código antigo ou não utilizado (*Dead Code*) frequentemente carrega validações defasadas e 
+* dependências inseguras. Na engenharia moderna, o que se torna obsoleto é **removido imediatamente** — o histórico de commits do **Git** 
+* já garante a rastreabilidade completa caso seja necessário consultar versões anteriores.
+* **Alinhamento com a Evolução da JVM:** Com a desativação permanente de APIs antigas nas versões recentes do Java 
+* como o fim do *Security Manager* nas JEPs 411 e 486 e a substituição de construtores inseguros de `URL` e `Locale`), 
+* priorizamos o uso nativo de APIs modernas (`java.time`, `URI`, `SecretKey` tipada e `JSpecify` para *Null-Safety*).
+
+---
+
+### 2. Ferramentas de Varredura e Blindagem no Build
+
+Em vez de depender de revisões manuais para encontrar código defasado ou vulnerável, o projeto utiliza três camadas automatizadas de inspeção:
+
+#### A. Compilação Estrita (`javac -Xlint`)
+Configurado diretamente no `maven-compiler-plugin` (`pom.xml`), obriga o compilador Java a auditar cada classe durante o build e 
+alertar imediatamente caso alguma biblioteca externa depreciada ou conversão de tipo insegura (*unchecked cast*) seja invocada:
+
+```xml
+<compilerArgs>
+    <arg>-Xlint:deprecation</arg>
+    <arg>-Xlint:unchecked</arg>
+</compilerArgs>
+```
+
+#### B. Scanner de Vulnerabilidades em Dependências e Containers (Trivy)
+Utilizamos o **Aqua Trivy** via container efêmero (`--rm`) para varrer o sistema de arquivos do projeto (`pom.xml`, `build.gradle`, 
+`Dockerfile` e `docker-compose.yml`), cruzando todas as bibliotecas de terceiros contra bases globais de **CVEs** e 
+filtrando apenas falhas de severidade **Alta (`HIGH`)** e **Crítica (`CRITICAL`)**:
+
+```powershell
+docker run --rm -v "${PWD}:/project" aquasec/trivy fs /project --severity HIGH,CRITICAL
+```
+
+#### C. Análise Estática de Qualidade e Segurança (SonarQube)
+Integrado via plugin oficial no Maven e no Gradle (`SONAR_TOKEN` externalizado no ambiente), realiza a inspeção contínua 
+de **SAST** (*Static Application Security Testing*), garantindo nota **A** em confiabilidade, manutenibilidade, cobertura 
+de *Security Hotspots* e zero segredos *hardcoded*.
+
+
 
 ---
 
@@ -52,7 +108,8 @@ Toda a infraestrutura é containerizada e isolada em uma rede interna Docker (`b
 
 ## 🤖 Arquitetura do Agente de IA Generativa (UML & Fluxo de Dados)
 
-O endpoint `POST /assistente/chat` transforma solicitações em linguagem natural (ex: *"Agende início de férias para segunda-feira às 12:00"*) em ações reais no banco de dados utilizando **Function Calling (`@Tool`)** com o modelo **`gemini-4-hydrogen`**.
+O endpoint `POST /assistente/chat` transforma solicitações em linguagem natural (ex: *"Agende início de férias para segunda-feira às 12:00"*) 
+em ações reais no banco de dados utilizando **Function Calling (`@Tool`)** com o modelo **`gemini-4-hydrogen`**.
 
 ### Diagrama UML de Sequência (Execução Agêntica)
 
